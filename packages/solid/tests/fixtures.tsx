@@ -1,4 +1,5 @@
-import { For, Index, type JSX } from 'solid-js'
+import type { JSX } from '@solidjs/web'
+import { For } from 'solid-js'
 import {
   HijriCalendarCell,
   HijriCalendarCellTrigger,
@@ -42,19 +43,19 @@ export function TestCalendar(props: HijriCalendarRootOptions): JSX.Element {
                 <HijriCalendarGridBody>
                   {/*  keys by position;  keys by reference and
                       would re-create every button on each snapshot. */}
-                  <Index each={month.weeks}>
+                  <For each={month.weeks} keyed={false}>
                     {week => (
                       <HijriCalendarGridRow>
-                        <Index each={week()}>
+                        <For each={week()} keyed={false}>
                           {day => (
                             <HijriCalendarCell day={day()}>
                               <HijriCalendarCellTrigger day={day()} />
                             </HijriCalendarCell>
                           )}
-                        </Index>
+                        </For>
                       </HijriCalendarGridRow>
                     )}
-                  </Index>
+                  </For>
                 </HijriCalendarGridBody>
               </HijriCalendarGrid>
             )}

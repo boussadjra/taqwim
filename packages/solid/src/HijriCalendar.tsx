@@ -1,6 +1,7 @@
 import type { CalendarDay, CalendarMonth } from '@taqwim/calendar-core'
 import { getCellDisplayValues } from '@taqwim/calendar-core'
-import { children, createEffect, onMount, splitProps, type JSX } from 'solid-js'
+import type { JSX } from '@solidjs/web'
+import { children, createEffect, omit, onSettled } from 'solid-js'
 import { HijriCalendarContext, useHijriCalendarContext } from './context'
 import { OPTION_KEYS, type HijriCalendarRootProps } from './types'
 import { createCalendarStore } from './useCalendar'
@@ -44,14 +45,14 @@ function renderChildren<T>(raw: JSX.Element | ((props: T) => JSX.Element) | unde
 }
 
 export function HijriCalendarRoot(props: HijriCalendarRootProps): JSX.Element {
-  const [options, local, domProps] = splitProps(props, OPTION_KEYS, ['children', 'initialFocus'])
+  const domProps = omit(props, ...OPTION_KEYS, 'children', 'initialFocus')
 
   let rootElement: HTMLDivElement | undefined
   // Set by the store when the roving focus moves; consumed after the render.
   let pendingFocus: string | undefined
 
   const { store, state } = createCalendarStore(() => ({
-    ...options,
+    ...Object.fromEntries(OPTION_KEYS.filter(key => key in props).map(key => [key, props[key]])),
     onFocusedDateChange: date => {
       pendingFocus = date ? store.formatter.isoDate(date) : undefined
     },
@@ -63,9 +64,7 @@ export function HijriCalendarRoot(props: HijriCalendarRootProps): JSX.Element {
    * the move paged the calendar into a month that was not rendered a moment
    * ago.
    */
-  createEffect(() => {
-    // Read the state so this re-runs on every change.
-    state()
+  createEffect(state, () => {
     if (!pendingFocus) return
 
     const value = pendingFocus
@@ -73,8 +72,8 @@ export function HijriCalendarRoot(props: HijriCalendarRootProps): JSX.Element {
     rootElement?.querySelector<HTMLElement>(`[data-taqwim-calendar-cell-trigger][data-value="${value}"]`)?.focus()
   })
 
-  onMount(() => {
-    if (local.initialFocus) store.focusInitial()
+  onSettled(() => {
+    if (props.initialFocus) store.focusInitial()
   })
 
   const onKeyDown: JSX.EventHandler<HTMLDivElement, KeyboardEvent> = event => {
@@ -87,9 +86,9 @@ export function HijriCalendarRoot(props: HijriCalendarRootProps): JSX.Element {
   }
 
   return (
-    <HijriCalendarContext.Provider value={{ store, state }}>
+    <HijriCalendarContext value={{ store, state }}>
       <div ref={element => (rootElement = element)} {...rootProps()} {...domProps} onKeyDown={onKeyDown}>
-        {renderChildren(local.children, () => ({
+        {renderChildren(props.children, () => ({
           get months() {
             return state().months
           },
@@ -127,17 +126,17 @@ export function HijriCalendarRoot(props: HijriCalendarRootProps): JSX.Element {
           </div>
         </div>
       </div>
-    </HijriCalendarContext.Provider>
+    </HijriCalendarContext>
   )
 }
 
 export function HijriCalendarHeader(props: DivProps & { children?: JSX.Element }): JSX.Element {
   const { state } = useHijriCalendarContext()
-  const [local, rest] = splitProps(props, ['children'])
+  const rest = omit(props, 'children')
 
   return (
     <div role="group" aria-label={state().fullCalendarLabel} data-taqwim-calendar-header="" {...rest}>
-      {local.children}
+      {props.children}
     </div>
   )
 }
@@ -147,11 +146,11 @@ export function HijriCalendarHeading(
 ): JSX.Element {
   const { state } = useHijriCalendarContext()
   const hasChildren = 'children' in props
-  const [local, rest] = splitProps(props, ['children'])
+  const rest = omit(props, 'children')
 
   return (
     <div data-taqwim-calendar-heading="" data-disabled={state().disabled ? '' : undefined} {...rest}>
-      {hasChildren ? renderChildren(local.children, () => state().headingValue) : state().headingValue}
+      {hasChildren ? renderChildren(props.children, () => state().headingValue) : state().headingValue}
     </div>
   )
 }
@@ -160,15 +159,16 @@ export function HijriCalendarPrev(
   props: ButtonProps & { children?: JSX.Element | ((disabled: boolean) => JSX.Element) },
 ): JSX.Element {
   const { store, state } = useHijriCalendarContext()
-  const [local, rest] = splitProps(props, ['children'])
+  const rest = omit(props, 'children')
   const prevProps = () => {
     void state()
-    return store.getPrevButtonProps()
+    const props = store.getPrevButtonProps()
+    return { ...props, 'aria-disabled': props['aria-disabled'] ? ('true' as const) : ('false' as const) }
   }
 
   return (
     <button {...prevProps()} {...rest} disabled={state().isPrevDisabled} onClick={() => store.prevPage()}>
-      {renderChildren(local.children, () => state().isPrevDisabled)}
+      {renderChildren(props.children, () => state().isPrevDisabled)}
     </button>
   )
 }
@@ -177,15 +177,16 @@ export function HijriCalendarNext(
   props: ButtonProps & { children?: JSX.Element | ((disabled: boolean) => JSX.Element) },
 ): JSX.Element {
   const { store, state } = useHijriCalendarContext()
-  const [local, rest] = splitProps(props, ['children'])
+  const rest = omit(props, 'children')
   const nextProps = () => {
     void state()
-    return store.getNextButtonProps()
+    const props = store.getNextButtonProps()
+    return { ...props, 'aria-disabled': props['aria-disabled'] ? ('true' as const) : ('false' as const) }
   }
 
   return (
     <button {...nextProps()} {...rest} disabled={state().isNextDisabled} onClick={() => store.nextPage()}>
-      {renderChildren(local.children, () => state().isNextDisabled)}
+      {renderChildren(props.children, () => state().isNextDisabled)}
     </button>
   )
 }
@@ -198,8 +199,8 @@ export function HijriCalendarGrid(
   },
 ): JSX.Element {
   const { store, state } = useHijriCalendarContext()
-  const [local, rest] = splitProps(props, ['month', 'children'])
-  const month = () => local.month ?? state().months[0]
+  const rest = omit(props, 'month', 'children')
+  const month = () => props.month ?? state().months[0]
   const gridProps = () => {
     void state()
     return store.getGridProps(month())
@@ -213,7 +214,7 @@ export function HijriCalendarGrid(
         place; passing the value rebuilt every cell on every state change and
         broke selection by mouse outright. See `renderChildren` above.
       */}
-      {renderChildren(local.children, month)}
+      {renderChildren(props.children, month)}
     </div>
   )
 }
@@ -222,68 +223,68 @@ export function HijriCalendarGridHead(
   props: DivProps & { children?: JSX.Element | ((weekDays: string[]) => JSX.Element) },
 ): JSX.Element {
   const { state } = useHijriCalendarContext()
-  const [local, rest] = splitProps(props, ['children'])
+  const rest = omit(props, 'children')
 
   // The weekday row duplicates each cell's accessible label, so it is hidden
   // from assistive technology rather than read out twice.
   return (
     <div aria-hidden="true" data-taqwim-calendar-grid-head="" {...rest}>
-      {renderChildren(local.children, () => state().weekDays)}
+      {renderChildren(props.children, () => state().weekDays)}
     </div>
   )
 }
 
 export function HijriCalendarGridBody(props: DivProps & { children?: JSX.Element }): JSX.Element {
-  const [local, rest] = splitProps(props, ['children'])
+  const rest = omit(props, 'children')
 
   return (
     <div data-taqwim-calendar-grid-body="" {...rest}>
-      {local.children}
+      {props.children}
     </div>
   )
 }
 
 export function HijriCalendarGridRow(props: DivProps & { children?: JSX.Element }): JSX.Element {
-  const [local, rest] = splitProps(props, ['children'])
+  const rest = omit(props, 'children')
 
   return (
     <div role="row" data-taqwim-calendar-grid-row="" {...rest}>
-      {local.children}
+      {props.children}
     </div>
   )
 }
 
 export function HijriCalendarHeadCell(props: DivProps & { children?: JSX.Element }): JSX.Element {
-  const [local, rest] = splitProps(props, ['children'])
+  const rest = omit(props, 'children')
 
   return (
     <div data-taqwim-calendar-head-cell="" {...rest}>
-      {local.children}
+      {props.children}
     </div>
   )
 }
 
 export function HijriCalendarCell(props: DivProps & { day: CalendarDay; children?: JSX.Element }): JSX.Element {
   const { store, state } = useHijriCalendarContext()
-  const [local, rest] = splitProps(props, ['day', 'children'])
+  const rest = omit(props, 'day', 'children')
   const cellProps = () => {
     void state()
-    return store.getCellProps(local.day)
+    return store.getCellProps(props.day)
   }
 
   return (
     <div
       role="gridcell"
-      aria-selected={local.day.isSelected || undefined}
-      aria-disabled={local.day.isDisabled || local.day.isUnavailable || undefined}
+      aria-selected={props.day.isSelected ? 'true' : undefined}
+      aria-disabled={props.day.isDisabled || props.day.isUnavailable ? 'true' : undefined}
       data-taqwim-calendar-cell={cellProps()['data-taqwim-calendar-cell']}
       data-tooltip={cellProps()['data-tooltip']}
       title={cellProps()['data-tooltip']}
-      data-disabled={local.day.isDisabled ? '' : undefined}
-      data-outside-month={local.day.isOutsideMonth ? '' : undefined}
+      data-disabled={props.day.isDisabled ? '' : undefined}
+      data-outside-month={props.day.isOutsideMonth ? '' : undefined}
       {...rest}
     >
-      {local.children}
+      {props.children}
     </div>
   )
 }
@@ -305,8 +306,8 @@ export function HijriCalendarCellTrigger(
 ): JSX.Element {
   const { store, state } = useHijriCalendarContext()
   const hasChildren = 'children' in props
-  const [local, rest] = splitProps(props, ['day', 'children'])
-  const display = () => getCellDisplayValues(local.day, store.formatter, state().showGregorian, state().dateEmphasis)
+  const rest = omit(props, 'day', 'children')
+  const display = () => getCellDisplayValues(props.day, store.formatter, state().showGregorian, state().dateEmphasis)
 
   /*
    * The prop getters read the store's snapshot directly, which is not a signal.
@@ -316,7 +317,8 @@ export function HijriCalendarCellTrigger(
    */
   const triggerProps = () => {
     void state()
-    return store.getCellTriggerProps(local.day)
+    const trigger = store.getCellTriggerProps(props.day)
+    return { ...trigger, 'aria-disabled': trigger['aria-disabled'] ? ('true' as const) : ('false' as const) }
   }
 
   // A pointer focuses a button between pointerdown and click. Updating the
@@ -336,17 +338,17 @@ export function HijriCalendarCellTrigger(
 
   function onClick() {
     // `select` re-checks these itself; this only avoids the pointless call.
-    if (local.day.isDisabled || local.day.isUnavailable) return
-    store.focusDate(local.day.date)
-    store.select(local.day.date)
+    if (props.day.isDisabled || props.day.isUnavailable) return
+    store.focusDate(props.day.date)
+    store.select(props.day.date)
   }
 
   function onFocus() {
     // Tabbing or clicking into a cell makes it the roving-focus target.
     // Re-reporting a date the store already holds would echo its own
     // programmatic `.focus()` back at it, so that case is skipped.
-    if (pointerIsDown || local.day.isDisabled || local.day.isFocused) return
-    store.focusDate(local.day.date)
+    if (pointerIsDown || props.day.isDisabled || props.day.isFocused) return
+    store.focusDate(props.day.date)
   }
 
   return (
@@ -360,13 +362,13 @@ export function HijriCalendarCellTrigger(
       onPointerCancel={onPointerEnd}
     >
       {hasChildren
-        ? renderChildren(local.children, () => ({
+        ? renderChildren(props.children, () => ({
             dayValue: display().dayValue,
             hijriDayValue: display().hijriDayValue,
             gregorianDayValue: display().gregorianDayValue,
             primaryDayValue: display().primaryDayValue,
             secondaryDayValue: display().secondaryDayValue,
-            day: local.day,
+            day: props.day,
           }))
         : display().dayValue}
     </button>

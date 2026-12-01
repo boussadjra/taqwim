@@ -1,5 +1,5 @@
 import { defineConfig } from 'vite'
-import solid from 'vite-plugin-solid'
+import solid from '@solidjs/vite-plugin'
 
 /**
  * The DOM-compiled fallback bundle.
@@ -20,7 +20,7 @@ export default defineConfig({
     // dist/source is written by `tsc` in the same task and must survive.
     emptyOutDir: false,
     rollupOptions: {
-      external: ['solid-js', 'solid-js/web', 'solid-js/store', '@taqwim/core', '@taqwim/calendar-core'],
+      external: ['solid-js', '@solidjs/web', '@taqwim/core', '@taqwim/calendar-core'],
     },
   },
 })

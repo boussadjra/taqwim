@@ -1,6 +1,6 @@
 import type { UserConfig } from 'vite'
 import type { UserConfig as VitePlusConfig } from 'vite-plus'
-import solid from 'vite-plugin-solid'
+import solid from '@solidjs/vite-plugin'
 
 const afterDeps = [{ task: 'build', from: 'dependencies' as const }]
 

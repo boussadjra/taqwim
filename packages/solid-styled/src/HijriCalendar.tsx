@@ -15,8 +15,8 @@ import {
   HijriCalendarRoot,
   useHijriCalendarContext,
 } from '@taqwim/solid'
-import { createSignal, For, Index, Show, splitProps, type Component, type JSX } from 'solid-js'
-import { Dynamic } from 'solid-js/web'
+import { dynamic, type JSX } from '@solidjs/web'
+import { createSignal, For, omit, Show, type Component } from 'solid-js'
 import { ArrowLeft, ArrowRight } from './icons'
 
 /*
@@ -129,6 +129,8 @@ function HijriCalendarBody(props: HijriCalendarChromeProps): JSX.Element {
   const { store, state } = useHijriCalendarContext()
   const [picker, setPicker] = createSignal<'month' | 'year' | null>(null)
 
+  const PrevIcon = dynamic(() => props.navigationIcons?.prev ?? ArrowLeft)
+  const NextIcon = dynamic(() => props.navigationIcons?.next ?? ArrowRight)
   const layout = () => props.layout ?? 'default'
   const showNavigation = () => props.showNavigation ?? true
   const showWeekdays = () => props.showWeekdays ?? true
@@ -148,7 +150,7 @@ function HijriCalendarBody(props: HijriCalendarChromeProps): JSX.Element {
         class="taqwim-calendar-heading-button"
         data-taqwim-heading="month"
         disabled={state().disabled}
-        aria-expanded={picker() === 'month'}
+        aria-expanded={picker() === 'month' ? 'true' : 'false'}
         onClick={() => togglePicker('month')}
       >
         {monthLabel()}
@@ -158,7 +160,7 @@ function HijriCalendarBody(props: HijriCalendarChromeProps): JSX.Element {
         class="taqwim-calendar-heading-button"
         data-taqwim-heading="year"
         disabled={state().disabled}
-        aria-expanded={picker() === 'year'}
+        aria-expanded={picker() === 'year' ? 'true' : 'false'}
         onClick={() => togglePicker('year')}
       >
         {state().placeholder.hy}
@@ -178,7 +180,7 @@ function HijriCalendarBody(props: HijriCalendarChromeProps): JSX.Element {
       <HijriCalendarHeader class="taqwim-calendar-header">
         <Show when={showNavigation()}>
           <HijriCalendarPrev class="taqwim-calendar-nav-button">
-            <Dynamic component={props.navigationIcons?.prev ?? ArrowLeft} />
+            <PrevIcon />
           </HijriCalendarPrev>
         </Show>
 
@@ -213,7 +215,7 @@ function HijriCalendarBody(props: HijriCalendarChromeProps): JSX.Element {
 
         <Show when={showNavigation()}>
           <HijriCalendarNext class="taqwim-calendar-nav-button">
-            <Dynamic component={props.navigationIcons?.next ?? ArrowRight} />
+            <NextIcon />
           </HijriCalendarNext>
         </Show>
       </HijriCalendarHeader>
@@ -263,45 +265,30 @@ function HijriCalendarBody(props: HijriCalendarChromeProps): JSX.Element {
         sight while still reachable by Tab.
       */}
       <Show when={!picker() || layout() === 'panel'}>
-        {/*
-          `Index` throughout, never `For`.
-
-          The store rebuilds its whole object graph on each snapshot, and
-          `For` keys by reference — so any state change threw away every
-          cell and built new ones. Solid delegates click to the document,
-          so a button replaced between `mousedown` and `click` never
-          fired its handler. Since a real browser focuses a button before
-          clicking it, and the focus handler is itself a state change,
-          selection was dead in the browser while passing in jsdom, where
-          `fireEvent.click` sends no focus.
-
-          `Index` keys by position instead and hands each item over as an
-          accessor. The grid is a fixed shape whose contents change, which
-          is exactly what it is for.
-        */}
+        {/* Index by position to retain the focused DOM node when the store replaces the snapshot. */}
         <div class="taqwim-calendar-months">
-          <Index each={state().months}>
+          <For each={state().months} keyed={false}>
             {month => (
               <HijriCalendarGrid month={month()}>
                 <Show when={showWeekdays()}>
                   <HijriCalendarGridHead>
                     <HijriCalendarGridRow>
-                      <Index each={state().weekDays}>
+                      <For each={state().weekDays} keyed={false}>
                         {(weekday, index) => (
                           <HijriCalendarHeadCell class="taqwim-calendar-weekday">
                             {props.renderWeekday ? props.renderWeekday({ weekday: weekday(), index }) : weekday()}
                           </HijriCalendarHeadCell>
                         )}
-                      </Index>
+                      </For>
                     </HijriCalendarGridRow>
                   </HijriCalendarGridHead>
                 </Show>
 
                 <HijriCalendarGridBody>
-                  <Index each={month().weeks}>
+                  <For each={month().weeks} keyed={false}>
                     {week => (
                       <HijriCalendarGridRow>
-                        <Index each={week()}>
+                        <For each={week()} keyed={false}>
                           {day => (
                             <HijriCalendarCell day={day()}>
                               <HijriCalendarCellTrigger day={day()}>
@@ -313,14 +300,14 @@ function HijriCalendarBody(props: HijriCalendarChromeProps): JSX.Element {
                               </HijriCalendarCellTrigger>
                             </HijriCalendarCell>
                           )}
-                        </Index>
+                        </For>
                       </HijriCalendarGridRow>
                     )}
-                  </Index>
+                  </For>
                 </HijriCalendarGridBody>
               </HijriCalendarGrid>
             )}
-          </Index>
+          </For>
         </div>
       </Show>
     </div>
@@ -328,7 +315,8 @@ function HijriCalendarBody(props: HijriCalendarChromeProps): JSX.Element {
 }
 
 export function HijriCalendar(props: HijriCalendarProps): JSX.Element {
-  const [local, options] = splitProps(props, [
+  const options = omit(
+    props,
     'theme',
     'size',
     'layout',
@@ -338,11 +326,11 @@ export function HijriCalendar(props: HijriCalendarProps): JSX.Element {
     'navigationIcons',
     'renderCell',
     'renderWeekday',
-  ])
+  )
 
-  const theme = () => local.theme ?? 'default'
-  const size = () => local.size ?? 'default'
-  const layout = () => local.layout ?? 'default'
+  const theme = () => props.theme ?? 'default'
+  const size = () => props.size ?? 'default'
+  const layout = () => props.layout ?? 'default'
 
   return (
     <HijriCalendarRoot
@@ -351,7 +339,7 @@ export function HijriCalendar(props: HijriCalendarProps): JSX.Element {
       data-taqwim-size={size() === 'default' ? undefined : size()}
       data-taqwim-layout={layout() === 'default' ? undefined : layout()}
     >
-      <HijriCalendarBody {...local} />
+      <HijriCalendarBody {...props} />
     </HijriCalendarRoot>
   )
 }

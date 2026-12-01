@@ -16,7 +16,8 @@ import {
   type HijriCalendarTheme,
   type WeekStartsOn,
 } from '@taqwim/solid-styled'
-import { createSignal, For, JSX, onCleanup, Show } from 'solid-js'
+import type { JSX } from '@solidjs/web'
+import { createSignal, For, onCleanup, Show } from 'solid-js'
 import { HarnessView } from './HarnessView'
 
 /**

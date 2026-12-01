@@ -1,5 +1,6 @@
 import type { HijriDateObject } from '@taqwim/core'
 import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library'
+import { flush } from 'solid-js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { HijriCalendar, HijriDatePicker } from '../src'
 
@@ -139,6 +140,7 @@ describe('date picker', () => {
   it('keeps input focus for typing and restores it after calendar interaction', () => {
     render(() => <HijriDatePicker defaultPlaceholder={RAMADAN_1445} />)
     input().focus()
+    flush()
     expect(document.activeElement).toBe(input())
 
     fireEvent.keyDown(input(), { key: 'ArrowDown' })
@@ -161,7 +163,7 @@ describe('date picker', () => {
         defaultPlaceholder={RAMADAN_1445}
         onValueChange={onValueChange}
         renderTrigger={trigger => (
-          <button aria-expanded={trigger.isOpen} onClick={trigger.open}>
+          <button aria-expanded={trigger.isOpen ? 'true' : 'false'} onClick={trigger.open}>
             {trigger.value || 'Choose date'}
           </button>
         )}

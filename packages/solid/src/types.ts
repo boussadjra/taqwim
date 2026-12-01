@@ -7,7 +7,7 @@ import type {
   WeekStartsOn,
 } from '@taqwim/calendar-core'
 import type { HijriCalendarSystem, HijriDateObject } from '@taqwim/core'
-import type { JSX } from 'solid-js'
+import type { JSX } from '@solidjs/web'
 
 /**
  * Deliberately the same names as the Vue and React adapters.

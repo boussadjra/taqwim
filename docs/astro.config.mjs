@@ -1,8 +1,8 @@
 import react from '@astrojs/react'
-import solid from '@astrojs/solid-js'
 import starlight from '@astrojs/starlight'
 import svelte from '@astrojs/svelte'
 import vue from '@astrojs/vue'
+import solid from '@solidjs/vite-plugin'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'astro/config'
 
@@ -27,6 +27,12 @@ export default defineConfig({
    */
   site: 'https://taqwim.vercel.app',
   vite: {
+    // Astro's Solid integration supports Solid 1. Mount these Solid 2 demos in the browser.
+    plugins: [
+      solid({
+        include: ['**/demos/solid/**', '**/packages/solid/dist/source/**', '**/packages/solid-styled/dist/source/**'],
+      }),
+    ],
     resolve: {
       /*
        * Every styled package starts with `import '@taqwim/themes'`, which
@@ -78,7 +84,7 @@ export default defineConfig({
        * dies on `Cannot read properties of null`. Solid fails the same way,
        * more quietly: its islands simply render nothing.
        */
-      dedupe: ['vue', 'react', 'react-dom', 'svelte', 'solid-js'],
+      dedupe: ['vue', 'react', 'react-dom', 'svelte', 'solid-js', '@solidjs/web'],
     },
     optimizeDeps: {
       include: ['@taqwim/calendar-core'],
@@ -91,16 +97,6 @@ export default defineConfig({
      * other's components and they fail to hydrate.
      */
     react({ include: ['**/demos/react/**'] }),
-    /*
-     * Solid's filter has to reach the adapter as well as the demo.
-     * `@taqwim/solid*` publishes uncompiled JSX under the `solid` export
-     * condition — `dist/source/*.jsx` — and Vite resolves that here. Left out
-     * of the filter, nobody runs the Solid transform over it and the island
-     * server-renders to nothing at all, silently.
-     */
-    solid({
-      include: ['**/demos/solid/**', '**/packages/solid/dist/source/**', '**/packages/solid-styled/dist/source/**'],
-    }),
     vue(),
     svelte(),
     starlight({

@@ -36,6 +36,10 @@ minimumReleaseAgeExclude:
   - '@angular-devkit/architect'
   - '@angular-devkit/core'
   - 'ng-packagr'
+  # Solid 2 runtime and compiler for the next major release.
+  - solid-js@2.0.4
+  - '@solidjs/web@2.0.4'
+  - '@solidjs/vite-plugin@3.0.1'
   # Fresh security patches are deliberately allowed through the age policy.
   - astro@7.4.7
   - cross-spawn@7.1.0

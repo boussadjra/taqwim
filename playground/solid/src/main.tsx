@@ -3,7 +3,7 @@ import './playground.css'
 // by choosing which stylesheet to load.
 import '@taqwim/themes'
 
-import { render } from 'solid-js/web'
+import { render } from '@solidjs/web'
 import { App } from './App'
 
 render(() => <App />, document.getElementById('app')!)
