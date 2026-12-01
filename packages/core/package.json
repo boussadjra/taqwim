@@ -1,6 +1,6 @@
 {
   "name": "@taqwim/core",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": false,
   "description": "Deterministic Hijri date conversion, arithmetic and formatting for JavaScript",
   "keywords": [

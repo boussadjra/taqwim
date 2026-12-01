@@ -59,7 +59,6 @@ export function HijriDatePicker({
   const triggerRef = useRef<HTMLElement | null>(null)
   const restoringFocus = useRef(false)
   const [focusCalendarRequested, setFocusCalendarRequested] = useState(false)
-  // `role="combobox"` is only complete when it points at the popup it controls.
   const popoverId = useId()
 
   const formatOptions = useMemo(
@@ -184,7 +183,7 @@ export function HijriDatePicker({
           role="combobox"
           aria-haspopup="dialog"
           aria-expanded={isOpen}
-          aria-controls={popoverId}
+          aria-controls={isOpen ? popoverId : undefined}
           aria-label={label}
           placeholder={inputPlaceholder ?? format}
           readOnly={!editable || readonly || inputDisplay === 'both'}

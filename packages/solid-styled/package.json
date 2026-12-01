@@ -1,6 +1,6 @@
 {
   "name": "@taqwim/solid-styled",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": false,
   "description": "Ready-to-use themed Solid Hijri calendar and date picker",
   "keywords": [

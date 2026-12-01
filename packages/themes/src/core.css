@@ -1,9 +1,8 @@
 /**
  * Taqwim calendar structure.
  *
- * Every value here comes from a token in `variables.css` — there are no
- * literal colours. That is what lets a theme be ~40 lines of custom-property
- * overrides instead of a duplicated copy of this file.
+ * Theme values come from tokens in `variables.css`. Forced colors use the
+ * browser's system palette.
  *
  * Selectors key off the `data-*` attributes emitted by
  * `@taqwim/calendar-core`'s prop getters, so this stylesheet is identical for
@@ -106,7 +105,6 @@
   font: inherit;
   font-weight: inherit;
   cursor: pointer;
-  transition: var(--hc-transition);
 }
 
 .taqwim-calendar-heading-button:hover {
@@ -128,7 +126,7 @@
   content: '';
   width: 0.35em;
   height: 0.35em;
-  border-inline-end: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
   border-bottom: 1.5px solid currentColor;
   transform: translateY(-0.12em) rotate(45deg);
   opacity: 0.7;
@@ -152,7 +150,6 @@
   background: var(--hc-secondary);
   color: var(--hc-secondary-foreground);
   cursor: pointer;
-  transition: var(--hc-transition);
 }
 
 .taqwim-calendar-nav-button:hover:not([data-disabled]) {
@@ -166,7 +163,7 @@
 }
 
 /* Direction-aware chevrons: the icon must point outward in both directions. */
-[dir='rtl'] .taqwim-calendar-nav-button svg {
+.taqwim-calendar-nav-button:dir(rtl) svg {
   transform: scaleX(-1);
 }
 
@@ -208,7 +205,6 @@
   font: inherit;
   font-size: var(--hc-font-size-sm);
   cursor: pointer;
-  transition: var(--hc-transition);
 }
 
 .taqwim-calendar-picker-grid button:hover {
@@ -223,7 +219,8 @@
 /* === Grid === */
 
 [data-taqwim-calendar-grid] {
-  width: 100%;
+  box-sizing: border-box;
+  inline-size: 100%;
   padding: var(--hc-grid-padding);
 }
 
@@ -266,9 +263,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--hc-cell-size);
-  min-height: var(--hc-cell-size);
-  height: auto;
+  box-sizing: border-box;
+  inline-size: min(var(--hc-cell-size), 100%);
+  block-size: auto;
   padding: var(--hc-spacing-xs) 0;
   border: none;
   border-radius: min(var(--hc-cell-border-radius), var(--hc-dual-cell-border-radius));
@@ -279,16 +276,15 @@
   font-variant-numeric: tabular-nums;
   line-height: 1;
   cursor: pointer;
-  transition: var(--hc-transition);
   /* Keep the tap target accessible even when the visual cell is small. */
-  min-width: 1.75rem;
-  min-height: 1.75rem;
+  min-inline-size: min(1.75rem, 100%);
+  min-block-size: 1.75rem;
 }
 
 [data-taqwim-calendar][data-show-gregorian] [data-taqwim-calendar-cell-trigger] {
-  width: 100%;
-  min-width: 0;
-  min-height: var(--hc-dual-cell-min-height);
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--hc-dual-cell-min-height);
   padding-block: var(--hc-dual-cell-padding-y);
 }
 
@@ -554,7 +550,6 @@
 }
 
 [data-taqwim-layout='compact'] [data-taqwim-calendar-grid] {
-  border-spacing: 0;
   padding: var(--hc-spacing-xs);
 }
 
@@ -623,11 +618,13 @@
 .taqwim-datepicker {
   position: relative;
   display: inline-block;
+  max-inline-size: 100%;
   font-family: var(--hc-font-family);
 }
 
 .taqwim-datepicker-input {
-  width: 100%;
+  box-sizing: border-box;
+  inline-size: 100%;
   padding: var(--hc-spacing-sm) var(--hc-spacing-md);
   border: var(--hc-border);
   border-radius: var(--hc-border-radius);
@@ -658,6 +655,46 @@
    * inside it came out squeezed and the month heading wrapped onto two lines.
    */
   width: max-content;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .taqwim-calendar-heading-button,
+  .taqwim-calendar-nav-button,
+  .taqwim-calendar-picker-grid button,
+  [data-taqwim-calendar-cell-trigger] {
+    transition: var(--hc-transition);
+  }
+}
+
+@media (forced-colors: active) {
+  [data-taqwim-calendar],
+  [data-taqwim-calendar-cell][data-tooltip]::after {
+    border: 1px solid CanvasText;
+  }
+
+  .taqwim-calendar-nav-button,
+  .taqwim-datepicker-input {
+    border: 1px solid ButtonText;
+  }
+
+  [data-taqwim-calendar-cell-trigger][data-today] {
+    text-decoration: underline;
+  }
+
+  .taqwim-calendar-heading-button[aria-expanded='true'],
+  .taqwim-calendar-picker-grid button[data-selected],
+  [data-taqwim-calendar-cell-trigger][data-selected] {
+    border: 1px solid ButtonText;
+  }
+
+  .taqwim-calendar-heading-button:focus-visible,
+  .taqwim-calendar-nav-button:focus-visible,
+  .taqwim-calendar-picker-grid button:focus-visible,
+  [data-taqwim-calendar-cell-trigger]:focus-visible,
+  .taqwim-datepicker-input:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
 }
 
 /* Screen-reader-only helper for the calendar's live heading. */

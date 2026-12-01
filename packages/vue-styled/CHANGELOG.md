@@ -1,5 +1,16 @@
 # @taqwim/vue-styled
 
+## 1.0.1
+
+### Patch Changes
+
+- b5ba49b: Point the date-picker combobox to its calendar dialog while the dialog is open. Keyboard selection and Escape still return focus to the input.
+- Updated dependencies [b5ba49b]
+  - @taqwim/themes@1.0.1
+  - @taqwim/core@1.0.1
+  - @taqwim/calendar-core@1.0.1
+  - @taqwim/vue@1.0.1
+
 ## 1.0.0
 
 ### Major Changes
