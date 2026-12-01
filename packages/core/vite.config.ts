@@ -1,8 +1,8 @@
-import { defineConfig } from 'vite-plus'
+import type { TestUserConfig, UserConfig } from 'vite-plus'
 
 // No bundler config here: the library is built by tsdown (tsdown.config.ts).
 // This file carries the Vitest config and the `vp run` task graph.
-export default defineConfig({
+const config: Pick<UserConfig, 'run'> & { test: TestUserConfig } = {
   test: {
     include: ['tests/**/*.test.ts'],
     benchmark: {
@@ -91,4 +91,6 @@ export default defineConfig({
       },
     },
   },
-})
+}
+
+export default config

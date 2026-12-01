@@ -1,8 +1,8 @@
-import { defineConfig } from 'vite-plus'
+import type { TestUserConfig, UserConfig } from 'vite-plus'
 
 // The stylesheets are copied as authored; only the Tailwind preset is
 // generated. See scripts/build.js.
-export default defineConfig({
+const config: Pick<UserConfig, 'run'> & { test: TestUserConfig } = {
   test: {
     include: ['tests/**/*.test.ts'],
   },
@@ -44,4 +44,6 @@ export default defineConfig({
       },
     },
   },
-})
+}
+
+export default config
