@@ -1,21 +1,20 @@
 import type { UserConfig } from 'vite'
 import type { TestUserConfig, UserConfig as VitePlusConfig } from 'vite-plus'
-import solid from 'vite-plugin-solid'
+import solid from '@solidjs/vite-plugin'
 
 // The library build lives in vite.lib.config.ts. This file provides the Solid
 // plugin for Vitest, plus the `vp run` task graph.
 const afterDeps = [{ task: 'build', from: 'dependencies' as const }]
 
 const config: UserConfig & Pick<VitePlusConfig, 'run'> & { test: TestUserConfig } = {
-  // `hot: false` keeps solid-refresh out of the test transform; its virtual
-  // module has no real path and Vitest's loader rejects it.
-  plugins: [solid({ hot: false })],
+  plugins: [solid()],
   resolve: {
     // Vitest must load the browser build of Solid, not the SSR one.
     conditions: ['development', 'browser'],
   },
   test: {
     environment: 'jsdom',
+    setupFiles: ['tests/setup.ts'],
     include: ['tests/**/*.test.tsx'],
   },
   run: {

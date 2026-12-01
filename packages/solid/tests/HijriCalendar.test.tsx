@@ -1,6 +1,6 @@
 import { getDaysLengthInMonth, type HijriDateObject } from '@taqwim/core'
 import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library'
-import { createSignal } from 'solid-js'
+import { createSignal, flush } from 'solid-js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { HijriCalendarNext, HijriCalendarRoot } from '../src'
 import { TestCalendar } from './fixtures'
@@ -270,6 +270,7 @@ describe('controlled use', () => {
     expect(dayTrigger(5).hasAttribute('data-selected')).toBe(true)
 
     setValue({ hy: 1445, hm: 9, hd: 6 })
+    flush()
 
     expect(dayTrigger(5).hasAttribute('data-selected')).toBe(false)
     expect(dayTrigger(6).hasAttribute('data-selected')).toBe(true)

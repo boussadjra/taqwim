@@ -11,7 +11,7 @@
  * default Playwright suite; this tab points readers to that playground.
  */
 import { CalendarDemo as ReactCalendarDemo } from './demos/react/CalendarDemo'
-import { CalendarDemo as SolidCalendarDemo } from './demos/solid/CalendarDemo'
+import SolidDemo from './demos/solid/SolidDemo.astro'
 import SvelteCalendarDemo from './demos/svelte/CalendarDemo.svelte'
 import VueCalendarDemo from './demos/vue/CalendarDemo.vue'
 
@@ -38,7 +38,7 @@ const { theme = 'default', multiple = false } = Astro.props
 </div>
 
 <div data-framework-example="solid">
-  <SolidCalendarDemo client:visible theme={theme as never} multiple={multiple} />
+  <SolidDemo demo="calendar" theme={theme} multiple={multiple} />
 </div>
 
 <div data-framework-example="angular">

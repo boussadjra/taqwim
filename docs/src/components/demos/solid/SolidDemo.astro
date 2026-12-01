@@ -1,0 +1,54 @@
+---
+interface Props {
+  demo: 'calendar' | 'datepicker'
+  theme?: string
+  multiple?: boolean
+}
+
+const { demo, theme, multiple = false } = Astro.props
+---
+
+<solid-demo data-demo={demo} data-theme={theme} data-multiple={String(multiple)}></solid-demo>
+
+<script>
+  import { render } from '@solidjs/web'
+  import { createComponent } from 'solid-js'
+  import type { HijriCalendarTheme } from '@taqwim/solid-styled'
+
+  class SolidDemo extends HTMLElement {
+    #observer?: IntersectionObserver
+    #dispose?: () => void
+
+    connectedCallback() {
+      const observer = new IntersectionObserver(async ([entry]) => {
+        if (!entry?.isIntersecting) return
+        observer.disconnect()
+
+        const theme = this.dataset.theme as HijriCalendarTheme | undefined
+        const load = this.dataset.demo === 'datepicker'
+          ? import('./DatePickerDemo').then(({ DatePickerDemo }) => () => createComponent(DatePickerDemo, { theme }))
+          : import('./CalendarDemo').then(({ CalendarDemo }) => () => createComponent(CalendarDemo, { theme, multiple: this.dataset.multiple === 'true' }))
+        const component = await load
+        if (this.#observer === observer) this.#dispose = render(component, this)
+      })
+      this.#observer = observer
+      observer.observe(this)
+    }
+
+    disconnectedCallback() {
+      this.#observer?.disconnect()
+      this.#observer = undefined
+      this.#dispose?.()
+      this.#dispose = undefined
+    }
+  }
+
+  customElements.define('solid-demo', SolidDemo)
+</script>
+
+<style>
+  solid-demo {
+    display: block;
+    min-height: 4rem;
+  }
+</style>

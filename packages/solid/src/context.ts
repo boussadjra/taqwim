@@ -11,11 +11,5 @@ const HijriCalendarContext = createContext<HijriCalendarContextValue>()
 export { HijriCalendarContext }
 
 export function useHijriCalendarContext(): HijriCalendarContextValue {
-  const context = useContext(HijriCalendarContext)
-
-  if (!context) {
-    throw new Error('Taqwim calendar parts must be rendered inside <HijriCalendarRoot>')
-  }
-
-  return context
+  return useContext(HijriCalendarContext)
 }

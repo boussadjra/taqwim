@@ -7,10 +7,10 @@ Built on [`@taqwim/solid`](../solid) (behaviour) and [`@taqwim/themes`](../theme
 ## Install
 
 ```sh
-pnpm add @taqwim/solid-styled
+pnpm add @taqwim/solid-styled solid-js@^2.0.4 @solidjs/web@^2.0.4
 ```
 
-Solid 1.8 or later.
+Use Solid 2 with the `@solidjs/vite-plugin` compiler and set `jsxImportSource` to `@solidjs/web`. For Solid 1, use Taqwim 1.
 
 ## Use
 

@@ -11,10 +11,10 @@
   },
   "dependencies": {
     "@astrojs/react": "^6.0.4",
-    "@astrojs/solid-js": "^7.0.2",
     "@astrojs/starlight": "^0.41.5",
     "@astrojs/svelte": "^9.0.1",
     "@astrojs/vue": "^7.0.2",
+    "@solidjs/web": "^2.0.4",
     "@taqwim/calendar-core": "workspace:*",
     "@taqwim/core": "workspace:*",
     "@taqwim/react-styled": "workspace:*",
@@ -26,13 +26,15 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sharp": "^0.35.4",
-    "solid-js": "^1.9.18",
+    "solid-js": "^2.0.4",
     "svelte": "^5.57.2",
     "vue": "^3.5.43"
   },
   "devDependencies": {
+    "@solidjs/vite-plugin": "^3.0.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "typescript": "~5.9.3"
+    "typescript": "~5.9.3",
+    "vite": "^8.1.5"
   }
 }

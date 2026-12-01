@@ -27,7 +27,7 @@ updates:
       svelte:
         patterns: ['svelte', 'svelte-*', '@sveltejs/*']
       solid:
-        patterns: ['solid-js', 'vite-plugin-solid', '@solidjs/*']
+        patterns: ['solid-js', '@solidjs/*']
       angular:
         patterns: ['@angular/*', '@angular-devkit/*', '@analogjs/*']
       testing:

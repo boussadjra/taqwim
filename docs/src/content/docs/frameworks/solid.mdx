@@ -3,11 +3,12 @@ title: Solid
 description: The Solid adapter — headless primitives, the styled components, and the store hook.
 ---
 
-import { CalendarDemo } from '../../../components/demos/solid/CalendarDemo'
-import { DatePickerDemo } from '../../../components/demos/solid/DatePickerDemo'
+import SolidDemo from '../../../components/demos/solid/SolidDemo.astro'
 
 Two packages: `@taqwim/solid` for behaviour and accessibility with no styles, and
 `@taqwim/solid-styled` for a calendar that already looks like one.
+
+Taqwim 2 uses Solid 2 and its web renderer. Taqwim 1 supports Solid 1.
 
 Both are thin bindings to [`@taqwim/calendar-core`](/reference/options/).
 The state machine does the work; this package translates it into Solid.
@@ -17,9 +18,9 @@ The state machine does the work; this package translates it into Solid.
 Rendered by `@taqwim/solid-styled` on this page — not a recording, and not a
 different framework wearing this one's name.
 
-<CalendarDemo client:visible />
+<SolidDemo demo="calendar" />
 
-<DatePickerDemo client:visible />
+<SolidDemo demo="datepicker" />
 
 ## Custom date picker trigger
 
@@ -35,7 +36,12 @@ import { HijriDatePicker } from '@taqwim/solid-styled'
 
 ;<HijriDatePicker
   renderTrigger={trigger => (
-    <button type="button" aria-haspopup="dialog" aria-expanded={trigger.isOpen} onClick={trigger.open}>
+    <button
+      type="button"
+      aria-haspopup="dialog"
+      aria-expanded={trigger.isOpen ? 'true' : 'false'}
+      onClick={trigger.open}
+    >
       {trigger.value || 'Choose date'}
     </button>
   )}

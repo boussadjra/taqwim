@@ -5,7 +5,8 @@
 import type { DateEmphasis, DatePickerInputDisplay } from '@taqwim/calendar-core'
 import type { HijriCalendarId, HijriDateObject } from '@taqwim/core'
 import { HijriDatePicker, type HijriCalendarTheme } from '@taqwim/solid-styled'
-import { createSignal, For, type JSX } from 'solid-js'
+import type { JSX } from '@solidjs/web'
+import { createSignal, For } from 'solid-js'
 import { HIJRI_CALENDAR_OPTIONS, HIJRI_CALENDAR_SYSTEMS } from '../calendarSystems'
 import { DATE_EMPHASIS_OPTIONS, INPUT_DISPLAY_OPTIONS, LANGUAGE_OPTIONS } from '../demoOptions'
 

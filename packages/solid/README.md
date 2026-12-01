@@ -7,10 +7,10 @@ Want something that already looks like a calendar? Use [`@taqwim/solid-styled`](
 ## Install
 
 ```sh
-pnpm add @taqwim/solid
+pnpm add @taqwim/solid solid-js@^2.0.4 @solidjs/web@^2.0.4
 ```
 
-Solid 1.8 or later.
+Use Solid 2 with the `@solidjs/vite-plugin` compiler and set `jsxImportSource` to `@solidjs/web`. For Solid 1, use Taqwim 1.
 
 ## Use
 
@@ -29,7 +29,7 @@ import {
   HijriCalendarPrev,
   HijriCalendarRoot,
 } from '@taqwim/solid'
-import { createSignal, For, Index } from 'solid-js'
+import { createSignal, For } from 'solid-js'
 
 export function Calendar() {
   const [value, setValue] = createSignal()
@@ -44,7 +44,7 @@ export function Calendar() {
             <HijriCalendarNext>→</HijriCalendarNext>
           </HijriCalendarHeader>
 
-          <Index each={months}>
+          <For each={months} keyed={false}>
             {month => (
               <HijriCalendarGrid month={month()}>
                 <HijriCalendarGridHead>
@@ -54,23 +54,23 @@ export function Calendar() {
                 </HijriCalendarGridHead>
 
                 <HijriCalendarGridBody>
-                  <Index each={month().weeks}>
+                  <For each={month().weeks} keyed={false}>
                     {week => (
                       <HijriCalendarGridRow>
-                        <Index each={week()}>
+                        <For each={week()} keyed={false}>
                           {day => (
                             <HijriCalendarCell day={day()}>
                               <HijriCalendarCellTrigger day={day()} />
                             </HijriCalendarCell>
                           )}
-                        </Index>
+                        </For>
                       </HijriCalendarGridRow>
                     )}
-                  </Index>
+                  </For>
                 </HijriCalendarGridBody>
               </HijriCalendarGrid>
             )}
-          </Index>
+          </For>
         </>
       )}
     </HijriCalendarRoot>

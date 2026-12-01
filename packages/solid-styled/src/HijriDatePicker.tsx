@@ -5,18 +5,8 @@ import {
   type DatePickerInputDisplay,
 } from '@taqwim/calendar-core'
 import type { HijriDateObject } from '@taqwim/core'
-import {
-  createEffect,
-  createMemo,
-  createSignal,
-  createUniqueId,
-  onCleanup,
-  onMount,
-  Show,
-  splitProps,
-  untrack,
-  type JSX,
-} from 'solid-js'
+import type { JSX } from '@solidjs/web'
+import { createMemo, createSignal, createUniqueId, flush, omit, onSettled, Show, untrack } from 'solid-js'
 import { HijriCalendar, type HijriCalendarProps } from './HijriCalendar'
 
 export interface HijriDatePickerProps extends Omit<HijriCalendarProps, 'value' | 'onValueChange' | 'multiple'> {
@@ -49,7 +39,8 @@ export interface HijriDatePickerProps extends Omit<HijriCalendarProps, 'value' |
 }
 
 export function HijriDatePicker(props: HijriDatePickerProps): JSX.Element {
-  const [local, calendarProps] = splitProps(props, [
+  const calendarProps = omit(
+    props,
     'value',
     'defaultValue',
     'onValueChange',
@@ -60,18 +51,18 @@ export function HijriDatePicker(props: HijriDatePickerProps): JSX.Element {
     'label',
     'editable',
     'renderTrigger',
-  ])
+  )
 
-  const format = () => local.format ?? 'iYYYY-iMM-iDD'
-  const gregorianFormat = () => local.gregorianFormat ?? DEFAULT_GREGORIAN_FORMAT_OPTIONS
-  const inputDisplay = () => local.inputDisplay ?? 'hijri'
-  const label = () => local.label ?? 'Hijri date'
-  const editable = () => local.editable ?? true
+  const format = () => props.format ?? 'iYYYY-iMM-iDD'
+  const gregorianFormat = () => props.gregorianFormat ?? DEFAULT_GREGORIAN_FORMAT_OPTIONS
+  const inputDisplay = () => props.inputDisplay ?? 'hijri'
+  const label = () => props.label ?? 'Hijri date'
+  const editable = () => props.editable ?? true
 
   const [uncontrolled, setUncontrolled] = createSignal<HijriDateObject | undefined>(
-    Array.isArray(local.defaultValue) ? local.defaultValue[0] : local.defaultValue,
+    untrack(() => (Array.isArray(props.defaultValue) ? props.defaultValue[0] : props.defaultValue)),
   )
-  const selected = () => (local.value !== undefined ? local.value : uncontrolled())
+  const selected = () => (props.value !== undefined ? props.value : uncontrolled())
 
   const [isOpen, setIsOpen] = createSignal(false)
   const popoverId = createUniqueId()
@@ -87,9 +78,8 @@ export function HijriDatePicker(props: HijriDatePickerProps): JSX.Element {
 
   const formatted = createMemo(() => formatDatePickerValues(selected(), formatOptions()))
 
-  const [draft, setDraft] = createSignal(formatted().value)
-  // The draft only diverges from the selection while the user is mid-edit.
-  createEffect(() => setDraft(formatted().value))
+  // The draft follows the selection until the user edits the input.
+  const [draft, setDraft] = createSignal(() => formatted().value)
 
   let container: HTMLDivElement | undefined
   let triggerElement: HTMLElement | undefined
@@ -112,20 +102,14 @@ export function HijriDatePicker(props: HijriDatePickerProps): JSX.Element {
     setIsOpen(false)
   }
 
-  /*
-   * `onCleanup` at the top level of a Solid component runs when the SSR owner
-   * is disposed, and `document` does not exist there. Nesting it inside
-   * `onMount` keeps the listener a client-only concern — Astro islands still
-   * server-render this picker.
-   */
-  onMount(() => {
+  onSettled(() => {
     document.addEventListener('pointerdown', onDocumentPointerDown, true)
-    onCleanup(() => document.removeEventListener('pointerdown', onDocumentPointerDown, true))
+    return () => document.removeEventListener('pointerdown', onDocumentPointerDown, true)
   })
 
   function commit(next: HijriDateObject | undefined) {
-    if (local.value === undefined) setUncontrolled(next)
-    local.onValueChange?.(next)
+    if (props.value === undefined) setUncontrolled(next)
+    props.onValueChange?.(next)
   }
 
   function open() {
@@ -138,6 +122,8 @@ export function HijriDatePicker(props: HijriDatePickerProps): JSX.Element {
   function openAndFocus() {
     if (calendarProps.disabled) return
     open()
+    // Mount the dialog before moving focus into its calendar.
+    flush()
     container?.querySelector<HTMLElement>('[data-taqwim-calendar-cell-trigger][tabindex="0"]')?.focus()
   }
 
@@ -182,11 +168,11 @@ export function HijriDatePicker(props: HijriDatePickerProps): JSX.Element {
         }
       }}
     >
-      {local.renderTrigger ? (
+      {props.renderTrigger ? (
         // Keep the trigger node mounted while its fine-grained bindings update.
         // Rebuilding it on open would leave focus restoration pointing at a detached node.
         untrack(() =>
-          local.renderTrigger!({
+          props.renderTrigger!({
             get value() {
               return formatted().value
             },
@@ -208,11 +194,11 @@ export function HijriDatePicker(props: HijriDatePickerProps): JSX.Element {
           type="text"
           role="combobox"
           aria-haspopup="dialog"
-          aria-expanded={isOpen()}
+          aria-expanded={isOpen() ? 'true' : 'false'}
           aria-controls={isOpen() ? popoverId : undefined}
           aria-label={label()}
-          placeholder={local.inputPlaceholder ?? format()}
-          readOnly={!editable() || calendarProps.readonly || inputDisplay() === 'both'}
+          placeholder={props.inputPlaceholder ?? format()}
+          readonly={!editable() || calendarProps.readonly || inputDisplay() === 'both'}
           disabled={calendarProps.disabled}
           value={draft()}
           onInput={event => setDraft(event.currentTarget.value)}

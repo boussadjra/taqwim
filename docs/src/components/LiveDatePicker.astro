@@ -5,7 +5,7 @@
  * playground is browser-tested, but no Angular island is embedded in Astro.
  */
 import { DatePickerDemo as ReactDatePickerDemo } from './demos/react/DatePickerDemo'
-import { DatePickerDemo as SolidDatePickerDemo } from './demos/solid/DatePickerDemo'
+import SolidDemo from './demos/solid/SolidDemo.astro'
 import SvelteDatePickerDemo from './demos/svelte/DatePickerDemo.svelte'
 import VueDatePickerDemo from './demos/vue/DatePickerDemo.vue'
 
@@ -30,7 +30,7 @@ const { theme = 'islamic' } = Astro.props
 </div>
 
 <div data-framework-example="solid">
-  <SolidDatePickerDemo client:visible theme={theme as never} />
+  <SolidDemo demo="datepicker" theme={theme} />
 </div>
 
 <div data-framework-example="angular">

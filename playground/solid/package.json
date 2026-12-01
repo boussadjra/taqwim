@@ -13,15 +13,16 @@
     "preview": "vp preview"
   },
   "dependencies": {
+    "@solidjs/web": "^2.0.4",
     "@taqwim/core": "workspace:*",
     "@taqwim/solid": "workspace:*",
     "@taqwim/solid-styled": "workspace:*",
     "@taqwim/themes": "workspace:*",
-    "solid-js": "^1.9.18"
+    "solid-js": "^2.0.4"
   },
   "devDependencies": {
+    "@solidjs/vite-plugin": "^3.0.1",
     "typescript": "~5.9.3",
-    "vite": "^8.1.5",
-    "vite-plugin-solid": "^2.11.15"
+    "vite": "^8.1.5"
   }
 }
