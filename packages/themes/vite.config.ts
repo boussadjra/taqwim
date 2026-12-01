@@ -1,8 +1,8 @@
-import { defineConfig } from 'vite-plus'
+import type { TestUserConfig, UserConfig } from 'vite-plus'
 
 // The stylesheets are copied as authored; only the Tailwind preset is
 // generated. See scripts/build.js.
-export default defineConfig({
+const config: Pick<UserConfig, 'run'> & { test: TestUserConfig } = {
   test: {
     include: ['tests/**/*.test.ts'],
   },
@@ -25,17 +25,25 @@ export default defineConfig({
           'attw --pack . --profile esm-only --ignore-rules internal-resolution-error no-resolution',
         ],
         dependsOn: ['build'],
-        input: ['dist/**', 'package.json'],
+        cache: {
+          input: ['dist/**', 'package.json'],
+        },
       },
       build: {
         command: 'node scripts/build.js',
-        input: ['src/**', 'scripts/**', 'package.json'],
-        output: ['dist/**'],
+        cache: {
+          input: ['src/**', 'scripts/**', 'package.json'],
+          output: ['dist/**'],
+        },
       },
       test: {
         command: 'vitest run',
-        input: ['src/**', 'scripts/**', 'tests/**', 'vite.config.ts', 'package.json'],
+        cache: {
+          input: ['src/**', 'scripts/**', 'tests/**', 'vite.config.ts', 'package.json'],
+        },
       },
     },
   },
-})
+}
+
+export default config

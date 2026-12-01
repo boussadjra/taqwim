@@ -1,11 +1,12 @@
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite-plus'
+import type { UserConfig } from 'vite'
+import type { TestUserConfig, UserConfig as VitePlusConfig } from 'vite-plus'
 
 // The library is bundled by tsdown (tsdown.config.ts). This file provides the
 // React plugin for Vitest, plus the `vp run` task graph.
 const afterDeps = [{ task: 'build', from: 'dependencies' as const }]
 
-export default defineConfig({
+const config: UserConfig & Pick<VitePlusConfig, 'run'> & { test: TestUserConfig } = {
   plugins: [react()],
   test: {
     environment: 'jsdom',
@@ -27,24 +28,34 @@ export default defineConfig({
       'verify-package': {
         command: ['publint --strict', 'attw --pack . --ignore-rules internal-resolution-error no-resolution'],
         dependsOn: ['build'],
-        input: ['dist/**', 'package.json'],
+        cache: {
+          input: ['dist/**', 'package.json'],
+        },
       },
       'type-check': {
         command: 'tsc --noEmit -p tsconfig.json',
         dependsOn: afterDeps,
-        input: ['src/**', 'tests/**', 'tsconfig*.json', 'vite.config.ts', 'package.json'],
+        cache: {
+          input: ['src/**', 'tests/**', 'tsconfig*.json', 'vite.config.ts', 'package.json'],
+        },
       },
       build: {
         command: 'tsdown',
         dependsOn: afterDeps,
-        input: ['src/**', 'tsdown.config.ts', 'tsconfig.json', 'package.json'],
-        output: ['dist/**'],
+        cache: {
+          input: ['src/**', 'tsdown.config.ts', 'tsconfig.json', 'package.json'],
+          output: ['dist/**'],
+        },
       },
       test: {
         command: 'vitest run',
         dependsOn: afterDeps,
-        input: ['src/**', 'tests/**', 'vite.config.ts', 'package.json'],
+        cache: {
+          input: ['src/**', 'tests/**', 'vite.config.ts', 'package.json'],
+        },
       },
     },
   },
-})
+}
+
+export default config

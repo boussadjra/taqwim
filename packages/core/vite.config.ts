@@ -1,8 +1,8 @@
-import { defineConfig } from 'vite-plus'
+import type { TestUserConfig, UserConfig } from 'vite-plus'
 
 // No bundler config here: the library is built by tsdown (tsdown.config.ts).
 // This file carries the Vitest config and the `vp run` task graph.
-export default defineConfig({
+const config: Pick<UserConfig, 'run'> & { test: TestUserConfig } = {
   test: {
     include: ['tests/**/*.test.ts'],
     benchmark: {
@@ -39,25 +39,35 @@ export default defineConfig({
       'verify-package': {
         command: ['publint --strict', 'attw --pack . --ignore-rules internal-resolution-error no-resolution'],
         dependsOn: ['build'],
-        input: ['dist/**', 'package.json'],
+        cache: {
+          input: ['dist/**', 'package.json'],
+        },
       },
       build: {
         command: 'tsdown',
-        input: ['src/**', 'tsdown.config.ts', 'tsconfig.json', 'package.json'],
-        output: ['dist/**'],
+        cache: {
+          input: ['src/**', 'tsdown.config.ts', 'tsconfig.json', 'package.json'],
+          output: ['dist/**'],
+        },
       },
       test: {
         command: 'vitest run',
-        input: ['src/**', 'tests/**', 'vite.config.ts', 'package.json'],
+        cache: {
+          input: ['src/**', 'tests/**', 'vite.config.ts', 'package.json'],
+        },
       },
       'type-check': {
         command: 'tsc --noEmit -p tsconfig.json',
-        input: ['src/**', 'tests/**', 'tsconfig*.json', 'vite.config.ts', 'package.json'],
+        cache: {
+          input: ['src/**', 'tests/**', 'tsconfig*.json', 'vite.config.ts', 'package.json'],
+        },
       },
       'test:coverage': {
         command: 'vitest run --coverage',
-        input: ['src/**', 'tests/**', 'vite.config.ts', 'package.json'],
-        output: ['coverage/**'],
+        cache: {
+          input: ['src/**', 'tests/**', 'vite.config.ts', 'package.json'],
+          output: ['coverage/**'],
+        },
       },
       /*
        * Runs the built package under Node, Deno and Bun — both module formats,
@@ -81,4 +91,6 @@ export default defineConfig({
       },
     },
   },
-})
+}
+
+export default config

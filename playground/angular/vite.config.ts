@@ -7,5 +7,5 @@ export default defineConfig({
   plugins: [angular({ jit: true })],
   server: { port: 5177 },
   preview: { port: 5177 },
-  run: { tasks: { build: { command: 'vite build', dependsOn: afterDeps, output: ['dist/**'] } } },
+  run: { tasks: { build: { command: 'vite build', dependsOn: afterDeps, cache: { output: ['dist/**'] } } } },
 })

@@ -1,11 +1,12 @@
 import vue from '@vitejs/plugin-vue'
-import { defineConfig } from 'vite-plus'
+import type { UserConfig } from 'vite'
+import type { TestUserConfig, UserConfig as VitePlusConfig } from 'vite-plus'
 
 // The library is bundled by tsdown (tsdown.config.ts). This file provides the
 // Vue plugin for Vitest, plus the `vp run` task graph.
 const afterDeps = [{ task: 'build', from: 'dependencies' as const }]
 
-export default defineConfig({
+const config: UserConfig & Pick<VitePlusConfig, 'run'> & { test: TestUserConfig } = {
   plugins: [vue()],
   test: {
     environment: 'jsdom',
@@ -30,25 +31,35 @@ export default defineConfig({
           'attw --pack . --profile esm-only --ignore-rules internal-resolution-error no-resolution',
         ],
         dependsOn: ['build'],
-        input: ['dist/**', 'package.json'],
+        cache: {
+          input: ['dist/**', 'package.json'],
+        },
       },
       build: {
         // tsdown first (it cleans dist/), then vue-tsc emits .d.ts into dist/types.
         command: ['tsdown', 'vue-tsc -p tsconfig.build.json'],
         dependsOn: afterDeps,
-        input: ['src/**', 'env.d.ts', 'tsdown.config.ts', 'tsconfig*.json', 'package.json'],
-        output: ['dist/**'],
+        cache: {
+          input: ['src/**', 'env.d.ts', 'tsdown.config.ts', 'tsconfig*.json', 'package.json'],
+          output: ['dist/**'],
+        },
       },
       test: {
         command: 'vitest run',
         dependsOn: afterDeps,
-        input: ['src/**', 'tests/**', 'vite.config.ts', 'package.json'],
+        cache: {
+          input: ['src/**', 'tests/**', 'vite.config.ts', 'package.json'],
+        },
       },
       'type-check': {
         command: 'vue-tsc --noEmit -p tsconfig.json',
         dependsOn: afterDeps,
-        input: ['src/**', 'tests/**', 'env.d.ts', 'tsconfig*.json', 'vite.config.ts', 'package.json'],
+        cache: {
+          input: ['src/**', 'tests/**', 'env.d.ts', 'tsconfig*.json', 'vite.config.ts', 'package.json'],
+        },
       },
     },
   },
-})
+}
+
+export default config
