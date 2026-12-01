@@ -19,6 +19,11 @@ auditConfig:
   ignoreGhsas:
     - GHSA-vfj7-8cjw-p6xm
     - GHSA-hp3w-g68c-fv3c
+# Analog reads the compiler-cli version to choose the matching Angular build API.
+packageExtensions:
+  '@analogjs/vite-plugin-angular@3.0.1':
+    peerDependencies:
+      '@angular/compiler-cli': '^20.0.0 || ^21.0.0 || ^22.0.0'
 minimumReleaseAgeExclude:
   # Angular 21 is newer than the workspace's minimum-release-age policy allows.
   # Listed explicitly so the exception is reviewable rather than silent.
