@@ -1,10 +1,11 @@
 import { fileURLToPath, URL } from 'node:url'
-import { defineConfig } from 'vite-plus'
+import type { UserConfig } from 'vite'
+import type { UserConfig as VitePlusConfig } from 'vite-plus'
 import vue from '@vitejs/plugin-vue'
 
 const afterDeps = [{ task: 'build', from: 'dependencies' as const }]
 
-export default defineConfig({
+const config: UserConfig & Pick<VitePlusConfig, 'run'> = {
   plugins: [vue()],
   resolve: {
     alias: {
@@ -20,7 +21,9 @@ export default defineConfig({
       build: {
         command: 'vite build',
         dependsOn: afterDeps,
-        output: ['dist/**'],
+        cache: {
+          output: ['dist/**'],
+        },
       },
       'type-check': {
         command: 'vue-tsc --build --force',
@@ -28,8 +31,12 @@ export default defineConfig({
         // Declared so the task caches: `--build` writes a tsbuildinfo under
         // node_modules/.tmp, and with no `input` vp treats that as the task
         // rewriting its own inputs and refuses to cache it.
-        input: ['src/**', 'env.d.ts', 'tsconfig*.json', 'package.json'],
+        cache: {
+          input: ['src/**', 'env.d.ts', 'tsconfig*.json', 'package.json'],
+        },
       },
     },
   },
-})
+}
+
+export default config

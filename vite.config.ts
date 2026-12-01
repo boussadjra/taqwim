@@ -44,14 +44,16 @@ export default defineConfig({
     tasks: {
       'test:release': {
         command: 'node --test scripts/tests/release.test.js',
-        input: [
-          'scripts/**',
-          'docs/scripts/**',
-          '.changeset/config.json',
-          'packages/*/package.json',
-          'package.json',
-          'vite.config.ts',
-        ],
+        cache: {
+          input: [
+            'scripts/**',
+            'docs/scripts/**',
+            '.changeset/config.json',
+            'packages/*/package.json',
+            'package.json',
+            'vite.config.ts',
+          ],
+        },
       },
     },
   },

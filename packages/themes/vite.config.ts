@@ -25,16 +25,22 @@ export default defineConfig({
           'attw --pack . --profile esm-only --ignore-rules internal-resolution-error no-resolution',
         ],
         dependsOn: ['build'],
-        input: ['dist/**', 'package.json'],
+        cache: {
+          input: ['dist/**', 'package.json'],
+        },
       },
       build: {
         command: 'node scripts/build.js',
-        input: ['src/**', 'scripts/**', 'package.json'],
-        output: ['dist/**'],
+        cache: {
+          input: ['src/**', 'scripts/**', 'package.json'],
+          output: ['dist/**'],
+        },
       },
       test: {
         command: 'vitest run',
-        input: ['src/**', 'scripts/**', 'tests/**', 'vite.config.ts', 'package.json'],
+        cache: {
+          input: ['src/**', 'scripts/**', 'tests/**', 'vite.config.ts', 'package.json'],
+        },
       },
     },
   },

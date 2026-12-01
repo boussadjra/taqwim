@@ -36,29 +36,39 @@ export default defineConfig({
       'verify-package': {
         command: ['publint --strict', 'attw --pack . --ignore-rules internal-resolution-error no-resolution'],
         dependsOn: ['build'],
-        input: ['dist/**', 'package.json'],
+        cache: {
+          input: ['dist/**', 'package.json'],
+        },
       },
       build: {
         command: 'tsdown',
         dependsOn: afterDeps,
-        input: ['src/**', 'tsdown.config.ts', 'tsconfig.json', 'package.json'],
-        output: ['dist/**'],
+        cache: {
+          input: ['src/**', 'tsdown.config.ts', 'tsconfig.json', 'package.json'],
+          output: ['dist/**'],
+        },
       },
       test: {
         command: 'vitest run',
         dependsOn: afterDeps,
-        input: ['src/**', 'tests/**', 'vite.config.ts', 'package.json'],
+        cache: {
+          input: ['src/**', 'tests/**', 'vite.config.ts', 'package.json'],
+        },
       },
       'type-check': {
         command: 'tsc --noEmit -p tsconfig.json',
         dependsOn: afterDeps,
-        input: ['src/**', 'tests/**', 'tsconfig*.json', 'vite.config.ts', 'package.json'],
+        cache: {
+          input: ['src/**', 'tests/**', 'tsconfig*.json', 'vite.config.ts', 'package.json'],
+        },
       },
       'test:coverage': {
         command: 'vitest run --coverage',
         dependsOn: afterDeps,
-        input: ['src/**', 'tests/**', 'vite.config.ts', 'package.json'],
-        output: ['coverage/**'],
+        cache: {
+          input: ['src/**', 'tests/**', 'vite.config.ts', 'package.json'],
+          output: ['coverage/**'],
+        },
       },
     },
   },

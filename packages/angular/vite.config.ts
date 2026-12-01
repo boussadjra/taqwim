@@ -36,18 +36,24 @@ export default defineConfig({
           'attw --pack . --profile esm-only --ignore-rules internal-resolution-error no-resolution',
         ],
         dependsOn: ['build'],
-        input: ['dist/**', 'package.json'],
+        cache: {
+          input: ['dist/**', 'package.json'],
+        },
       },
       'type-check': {
         command: 'ngc -p tsconfig.json',
         dependsOn: afterDeps,
-        input: ['src/**', 'tsconfig*.json', 'vite.config.ts', 'package.json'],
+        cache: {
+          input: ['src/**', 'tsconfig*.json', 'vite.config.ts', 'package.json'],
+        },
       },
       build: {
         command: 'ngc -p tsconfig.build.json',
         dependsOn: afterDeps,
-        input: ['src/**', 'tsconfig*.json', 'package.json'],
-        output: ['dist/**'],
+        cache: {
+          input: ['src/**', 'tsconfig*.json', 'package.json'],
+          output: ['dist/**'],
+        },
       },
     },
   },

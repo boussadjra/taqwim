@@ -54,11 +54,7 @@ body {
   margin: 0;
   background: var(--pg-bg);
   color: var(--pg-text);
-  font-family:
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    sans-serif;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
   font-size: 1rem;
   line-height: 1.5;
 }

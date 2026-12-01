@@ -1,11 +1,12 @@
-import { defineConfig } from 'vite-plus'
+import type { UserConfig } from 'vite'
+import type { TestUserConfig, UserConfig as VitePlusConfig } from 'vite-plus'
 import solid from 'vite-plugin-solid'
 
 // The library build lives in vite.lib.config.ts. This file provides the Solid
 // plugin for Vitest, plus the `vp run` task graph.
 const afterDeps = [{ task: 'build', from: 'dependencies' as const }]
 
-export default defineConfig({
+const config: UserConfig & Pick<VitePlusConfig, 'run'> & { test: TestUserConfig } = {
   // `hot: false` keeps solid-refresh out of the test transform; its virtual
   // module has no real path and Vitest's loader rejects it.
   plugins: [solid({ hot: false })],
@@ -36,26 +37,36 @@ export default defineConfig({
           'attw --pack . --profile esm-only --ignore-rules internal-resolution-error no-resolution',
         ],
         dependsOn: ['build'],
-        input: ['dist/**', 'package.json'],
+        cache: {
+          input: ['dist/**', 'package.json'],
+        },
       },
       'type-check': {
         command: 'tsc --noEmit -p tsconfig.json',
         dependsOn: afterDeps,
-        input: ['src/**', 'tests/**', 'tsconfig*.json', 'vite*.config.ts', 'package.json'],
+        cache: {
+          input: ['src/**', 'tests/**', 'tsconfig*.json', 'vite*.config.ts', 'package.json'],
+        },
       },
       build: {
         // tsc emits the uncompiled source plus declarations; vite adds the
         // DOM-compiled fallback. Order matters — vite must not clear dist.
         command: ['tsc -p tsconfig.build.json', 'vite build -c vite.lib.config.ts'],
         dependsOn: afterDeps,
-        input: ['src/**', 'tsconfig*.json', 'vite.lib.config.ts', 'package.json'],
-        output: ['dist/**'],
+        cache: {
+          input: ['src/**', 'tsconfig*.json', 'vite.lib.config.ts', 'package.json'],
+          output: ['dist/**'],
+        },
       },
       test: {
         command: 'vitest run',
         dependsOn: afterDeps,
-        input: ['src/**', 'tests/**', 'vite.config.ts', 'package.json'],
+        cache: {
+          input: ['src/**', 'tests/**', 'vite.config.ts', 'package.json'],
+        },
       },
     },
   },
-})
+}
+
+export default config
