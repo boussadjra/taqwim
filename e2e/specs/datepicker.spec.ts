@@ -22,6 +22,11 @@ test.describe('date picker popover', () => {
     await open(page)
     const input = page.locator('.taqwim-datepicker-input')
     await expect(input).toBeFocused()
+    const dialog = page.getByRole('dialog', { name: 'Hijri date' })
+    await expect(dialog).toBeVisible()
+    await expect(dialog).toHaveAttribute('id', /\S/)
+    const popupId = (await dialog.getAttribute('id'))!
+    await expect(input).toHaveAttribute('aria-controls', popupId)
     await input.fill('1445-09-12')
     await input.press('Enter')
     await expect(input).toBeFocused()
@@ -33,8 +38,11 @@ test.describe('date picker popover', () => {
     await focusedDay.press('Escape')
     await expect(input).toBeFocused()
     await expect(input).toHaveAttribute('aria-expanded', 'false')
+    await expect(input).not.toHaveAttribute('aria-controls', /./)
+    await expect(dialog).toHaveCount(0)
 
     await input.press('ArrowDown')
+    await expect(input).toHaveAttribute('aria-controls', popupId)
     await expect(focusedDay).toHaveCount(1)
     await focusedDay.press('Enter')
     await expect(input).toBeFocused()
