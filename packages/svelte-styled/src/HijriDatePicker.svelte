@@ -33,7 +33,6 @@
   let triggerElement: HTMLElement | undefined
   let restoringFocus = false
 
-  // `role="combobox"` is only complete when it points at the popup it controls.
   const popoverId = $props.id()
 
   const formatOptions = $derived({
@@ -141,7 +140,7 @@
       role="combobox"
       aria-haspopup="dialog"
       aria-expanded={isOpen}
-      aria-controls={popoverId}
+      aria-controls={isOpen ? popoverId : undefined}
       aria-label={label}
       placeholder={inputPlaceholder ?? format}
       readonly={!editable || calendarProps.readonly || inputDisplay === 'both'}

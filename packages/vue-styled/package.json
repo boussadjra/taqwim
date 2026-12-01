@@ -1,6 +1,6 @@
 {
   "name": "@taqwim/vue-styled",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": false,
   "description": "Ready-to-use themed Vue 3 Hijri calendar and date picker",
   "keywords": [

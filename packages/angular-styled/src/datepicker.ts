@@ -40,7 +40,7 @@ let instances = 0
       role="combobox"
       aria-haspopup="dialog"
       [attr.aria-expanded]="isOpen()"
-      [attr.aria-controls]="popoverId"
+      [attr.aria-controls]="isOpen() ? popoverId : null"
       [attr.aria-label]="label"
       [attr.placeholder]="inputPlaceholder ?? format"
       [readOnly]="!editable || !!readonly || inputDisplay === 'both'"
@@ -125,7 +125,6 @@ export class HijriDatePicker implements OnChanges, OnDestroy {
 
   @Output() readonly valueChange = new EventEmitter<HijriDateObject | undefined>()
 
-  /** `role="combobox"` is only complete when it points at the popup it controls. */
   protected readonly popoverId = `taqwim-datepicker-${++instances}`
 
   protected readonly isOpen = signal(false)

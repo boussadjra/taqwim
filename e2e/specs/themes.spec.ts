@@ -87,3 +87,102 @@ for (const direction of ['ltr', 'rtl'] as const) {
     })
   }
 }
+
+test('calendar and picker inputs fit narrow embeds without a global box-sizing reset', async ({ page }) => {
+  await page.setContent(`
+    <div style="width: 240px">
+      <div data-taqwim-calendar data-taqwim-size="large">
+        <div data-taqwim-calendar-grid role="grid">
+          <div role="row">
+            ${Array.from(
+              { length: 7 },
+              (_, index) => `
+              <div role="gridcell"><button data-taqwim-calendar-cell-trigger>${index + 1}</button></div>
+            `,
+            ).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="taqwim-datepicker" style="width: 100%"><input class="taqwim-datepicker-input"></div>
+    </div>
+  `)
+  await page.addStyleTag({ content: styles })
+
+  const widths = await page
+    .locator('[data-taqwim-calendar-grid], .taqwim-datepicker-input')
+    .evaluateAll(elements => elements.map(element => element.getBoundingClientRect().width))
+  expect(widths).toEqual([238, 240])
+
+  for (const cell of await page.getByRole('gridcell').all()) {
+    const { cellWidth, buttonWidth } = await cell.evaluate(element => ({
+      cellWidth: element.getBoundingClientRect().width,
+      buttonWidth: element.firstElementChild!.getBoundingClientRect().width,
+    }))
+    expect(buttonWidth).toBeLessThanOrEqual(cellWidth)
+    expect(buttonWidth).toBeGreaterThanOrEqual(24)
+  }
+})
+
+test('calendar chevrons follow the calendar direction inside an RTL ancestor', async ({ page }) => {
+  await page.setContent(`
+    <div dir="rtl">
+      <div data-taqwim-calendar dir="ltr">
+        <button class="taqwim-calendar-nav-button"><svg viewBox="0 0 16 16"></svg></button>
+      </div>
+      <div data-taqwim-calendar dir="rtl">
+        <button class="taqwim-calendar-nav-button"><svg viewBox="0 0 16 16"></svg></button>
+        <button class="taqwim-calendar-heading-button">Month</button>
+      </div>
+    </div>
+  `)
+  await page.addStyleTag({ content: styles })
+
+  const icons = page.locator('.taqwim-calendar-nav-button svg')
+  await expect(icons.first()).toHaveCSS('transform', 'none')
+  await expect(icons.last()).toHaveCSS('transform', 'matrix(-1, 0, 0, 1, 0, 0)')
+  const caret = await page.getByRole('button', { name: 'Month' }).evaluate(element => {
+    const style = getComputedStyle(element, '::after')
+    return [style.borderLeftStyle, style.borderRightStyle]
+  })
+  expect(caret).toEqual(['none', 'solid'])
+})
+
+test('forced colors preserve calendar boundaries, selection, today and keyboard focus', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' })
+  await page.setContent(`
+    <div data-taqwim-calendar data-taqwim-theme="modern">
+      <button data-taqwim-calendar-cell-trigger data-selected>1</button>
+      <button data-taqwim-calendar-cell-trigger data-today>2</button>
+      <button data-taqwim-calendar-cell-trigger>3</button>
+    </div>
+  `)
+  await page.addStyleTag({ content: styles })
+  await page.addStyleTag({ content: readFileSync(resolve(themes, 'themes/modern.css'), 'utf8') })
+
+  await expect(page.locator('[data-taqwim-calendar]')).toHaveCSS('border-top-style', 'solid')
+  const selected = page.getByRole('button', { name: '1' })
+  await expect(selected).toHaveCSS('border-top-style', 'solid')
+  await expect(page.getByRole('button', { name: '2' })).toHaveCSS('text-decoration-line', 'underline')
+  await expect(page.getByRole('button', { name: '3' })).toHaveCSS('border-top-style', 'none')
+
+  await page.keyboard.press('Tab')
+  await expect(selected).toBeFocused()
+  await expect(selected).toHaveCSS('outline-style', 'solid')
+  await expect(selected).toHaveCSS('outline-offset', '2px')
+})
+
+test('the Modern theme respects reduced motion', async ({ page }) => {
+  await page.setContent(`
+    <div data-taqwim-calendar data-taqwim-theme="modern">
+      <button data-taqwim-calendar-cell-trigger>1</button>
+    </div>
+  `)
+  await page.addStyleTag({ content: styles })
+  await page.addStyleTag({ content: readFileSync(resolve(themes, 'themes/modern.css'), 'utf8') })
+
+  const day = page.getByRole('button', { name: '1' })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await expect(day).toHaveCSS('transition-duration', '0.3s')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(day).toHaveCSS('transition-duration', '0s')
+})
