@@ -12,7 +12,8 @@ env:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # Keep the runner on an Ubuntu version supported by the pinned Playwright.
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:

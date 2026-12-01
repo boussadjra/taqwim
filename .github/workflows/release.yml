@@ -16,7 +16,8 @@ jobs:
   verify:
     name: Verify release
     if: github.repository == 'boussadjra/taqwim'
-    runs-on: ubuntu-latest
+    # Keep the runner on an Ubuntu version supported by the pinned Playwright.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
 
     steps:
