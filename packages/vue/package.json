@@ -1,6 +1,6 @@
 {
   "name": "@taqwim/vue",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": false,
   "description": "Headless Vue 3 components for Hijri calendars, built on @taqwim/calendar-core",
   "keywords": [
@@ -66,7 +66,7 @@
     "unplugin-vue": "^8.0.0",
     "vitest": "^4.1.11",
     "vue": "^3.5.43",
-    "vue-tsc": "^3.3.13"
+    "vue-tsc": "^3.3.14"
   },
   "peerDependencies": {
     "vue": ">=3.3.0 <4.0.0"
