@@ -16,7 +16,8 @@ jobs:
   verify:
     name: Verify release
     if: github.repository == 'boussadjra/taqwim'
-    runs-on: ubuntu-latest
+    # Keep the runner on an Ubuntu version supported by the pinned Playwright.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
 
     steps:
@@ -27,9 +28,10 @@ jobs:
         uses: pnpm/action-setup@v6
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 24
+          check-latest: true
           cache: pnpm
 
       - name: Install dependencies
@@ -86,9 +88,10 @@ jobs:
         uses: pnpm/action-setup@v6
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 24
+          check-latest: true
           cache: pnpm
           registry-url: https://registry.npmjs.org
 

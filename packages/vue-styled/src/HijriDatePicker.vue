@@ -69,8 +69,7 @@ defineOptions({
 const modelValue = defineModel<HijriDateObject | undefined>({ default: undefined })
 
 /*
- * `role="combobox"` is only complete when it points at the popup it controls,
- * so the popover needs a stable id. Assign it after hydration: a module
+ * Assign the popup id after hydration: a module
  * counter can differ between server requests and the client. The popup is
  * initially closed, and this also preserves support for Vue 3.3.
  */
@@ -207,7 +206,7 @@ onUnmounted(() => document.removeEventListener('pointerdown', onDocumentPointerD
         role="combobox"
         aria-haspopup="dialog"
         :aria-expanded="isOpen"
-        :aria-controls="popoverId"
+        :aria-controls="isOpen ? popoverId : undefined"
         :aria-label="label"
         :placeholder="inputPlaceholder ?? format"
         :readonly="!editable || readonly || inputDisplay === 'both'"

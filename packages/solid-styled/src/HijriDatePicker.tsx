@@ -74,7 +74,6 @@ export function HijriDatePicker(props: HijriDatePickerProps): JSX.Element {
   const selected = () => (local.value !== undefined ? local.value : uncontrolled())
 
   const [isOpen, setIsOpen] = createSignal(false)
-  // `role="combobox"` is only complete when it points at the popup it controls.
   const popoverId = createUniqueId()
 
   const formatOptions = createMemo(() => ({
@@ -210,7 +209,7 @@ export function HijriDatePicker(props: HijriDatePickerProps): JSX.Element {
           role="combobox"
           aria-haspopup="dialog"
           aria-expanded={isOpen()}
-          aria-controls={popoverId}
+          aria-controls={isOpen() ? popoverId : undefined}
           aria-label={label()}
           placeholder={local.inputPlaceholder ?? format()}
           readOnly={!editable() || calendarProps.readonly || inputDisplay() === 'both'}
