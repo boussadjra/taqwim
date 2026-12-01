@@ -28,9 +28,10 @@ jobs:
         uses: pnpm/action-setup@v6
 
       - name: Setup Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
+          check-latest: true
           cache: 'pnpm'
 
       - name: Install Vite+
@@ -74,7 +75,7 @@ jobs:
         run: pnpm exec playwright test
 
       - name: Upload Playwright test results
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-report-node-${{ matrix.node-version }}
@@ -115,9 +116,10 @@ jobs:
         uses: pnpm/action-setup@v6
 
       - name: Setup Node.js 24 for the build toolchain
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 24
+          check-latest: true
           cache: pnpm
 
       - name: Install dependencies
@@ -130,7 +132,7 @@ jobs:
         run: pnpm exec vp run -F @taqwim/core build
 
       - name: Switch to Node.js 20
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 20
 
@@ -155,9 +157,10 @@ jobs:
         uses: pnpm/action-setup@v6
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
+          check-latest: true
           cache: 'pnpm'
 
       - name: Setup Deno
@@ -190,9 +193,10 @@ jobs:
         uses: pnpm/action-setup@v6
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
+          check-latest: true
           cache: 'pnpm'
 
       - name: Install dependencies
