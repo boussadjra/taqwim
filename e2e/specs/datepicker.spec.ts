@@ -22,7 +22,7 @@ test.describe('date picker popover', () => {
     await open(page)
     const input = page.locator('.taqwim-datepicker-input')
     await expect(input).toBeFocused()
-    const dialog = page.getByRole('dialog', { name: 'Hijri date' })
+    const dialog = page.getByRole('dialog', { name: 'Appointment date' })
     await expect(dialog).toBeVisible()
     await expect(dialog).toHaveAttribute('id', /\S/)
     const popupId = (await dialog.getAttribute('id'))!
