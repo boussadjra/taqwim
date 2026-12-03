@@ -17,7 +17,7 @@
     "@taqwim/themes": "workspace:*",
     "@taqwim/vue": "workspace:*",
     "@taqwim/vue-styled": "workspace:*",
-    "vue": "^3.5.43",
+    "vue": "^3.5.46",
     "vue-router": "^5.4.0"
   },
   "devDependencies": {
