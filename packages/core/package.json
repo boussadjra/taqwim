@@ -80,9 +80,9 @@
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.2",
     "@vitest/coverage-v8": "^4.1.12",
-    "publint": "^0.3.14",
-    "tsdown": "^0.22.14",
-    "typescript": "~5.9.3",
+    "publint": "^0.3.25",
+    "tsdown": "^0.23.7",
+    "typescript": "~7.0.2",
     "vitest": "^4.1.12"
   },
   "config": {
