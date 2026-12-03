@@ -65,10 +65,10 @@
     "@angular/platform-browser": "^21.2.24",
     "@arethetypeswrong/cli": "^0.18.2",
     "jsdom": "^26.1.0",
-    "publint": "^0.3.14",
+    "publint": "^0.3.25",
     "rxjs": "^7.8.1",
-    "typescript": "~5.9.3",
-    "vite": "^8.1.5",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.0",
     "vitest": "^4.1.12",
     "zone.js": "^0.15.0"
   },
