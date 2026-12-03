@@ -64,12 +64,12 @@
     "@angular/core": "^21.2.24",
     "@angular/platform-browser": "^21.2.24",
     "@arethetypeswrong/cli": "^0.18.2",
-    "jsdom": "^26.1.0",
+    "jsdom": "^31.0.1",
     "publint": "^0.3.14",
     "rxjs": "^7.8.1",
     "typescript": "~5.9.3",
     "vite": "^8.1.5",
-    "vitest": "^4.1.12",
+    "vitest": "^5.1.2",
     "zone.js": "^0.15.0"
   },
   "peerDependencies": {
