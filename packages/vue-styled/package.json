@@ -58,8 +58,8 @@
     "@arethetypeswrong/cli": "^0.18.2",
     "@tsdown/css": "^0.22.14",
     "@types/node": "^24.1.0",
-    "@vitejs/plugin-vue": "^6.0.10",
-    "@vue/test-utils": "^2.4.6",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "@vue/test-utils": "^2.6.0",
     "@vue/tsconfig": "^0.9.1",
     "jsdom": "^26.1.0",
     "publint": "^0.3.14",
@@ -67,8 +67,8 @@
     "typescript": "~5.9.3",
     "unplugin-vue": "^8.0.0",
     "vitest": "^4.1.12",
-    "vue": "^3.5.43",
-    "vue-tsc": "^3.3.14"
+    "vue": "^3.5.47",
+    "vue-tsc": "^3.4.1"
   },
   "peerDependencies": {
     "vue": ">=3.3.0 <4.0.0"
