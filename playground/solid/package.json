@@ -17,7 +17,7 @@
     "@taqwim/solid": "workspace:*",
     "@taqwim/solid-styled": "workspace:*",
     "@taqwim/themes": "workspace:*",
-    "solid-js": "^1.9.18"
+    "solid-js": "^2.0.5"
   },
   "devDependencies": {
     "typescript": "~5.9.3",
