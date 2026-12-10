@@ -28,7 +28,7 @@
     "@analogjs/vite-plugin-angular": "^3.0.1",
     "@angular/build": "^22.2.2",
     "@angular/compiler-cli": "^22.2.2",
-    "typescript": "~6.0.3",
-    "vite": "^8.1.5"
+    "typescript": "~7.0.2",
+    "vite": "^8.4.1"
   }
 }
