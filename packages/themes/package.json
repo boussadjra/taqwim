@@ -62,8 +62,8 @@
     "prepublishOnly": "vp run build"
   },
   "devDependencies": {
-    "@arethetypeswrong/cli": "^0.18.2",
-    "publint": "^0.3.14",
+    "@arethetypeswrong/cli": "^0.18.6",
+    "publint": "^0.3.25",
     "vitest": "^4.1.12"
   },
   "engines": {
